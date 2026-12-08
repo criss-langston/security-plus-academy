@@ -71,20 +71,42 @@ function calculateStreak(dateList) {
 
 function updateDashboard() {
   const completed = domain1Lessons.filter((lesson) => progress.completedLessons.includes(lesson.id)).length;
-  const percent = Math.round((completed / domain1Lessons.length) * 100);
+  const objectiveCount = course.domains.reduce((total, domain) => total + domain.objectives.length, 0);
+  const percent = Math.round((completed / objectiveCount) * 100);
   getRequiredElement('#progress-percent').textContent = `${percent}%`;
   getRequiredElement('#progress-bar').style.width = `${percent}%`;
   getRequiredElement('#completed-count').textContent = completed;
+  getRequiredElement('#lesson-total').textContent = `/ ${domain1Lessons.length}`;
   getRequiredElement('#quiz-attempt-count').textContent = progress.quizScores.length;
   const streak = calculateStreak(progress.activityDates || []);
   getRequiredElement('#streak-count').textContent = streak;
   getRequiredElement('#streak-text').textContent = `${streak} day streak`;
+  const domainPercent = Math.round((completed / domain1Lessons.length) * 100);
   getRequiredElement('#module-progress-count').textContent = `${completed} of ${domain1Lessons.length} lessons`;
-  getRequiredElement('#module-progress-bar').style.width = `${percent}%`;
+  getRequiredElement('#module-progress-bar').style.width = `${domainPercent}%`;
+  const nextLesson = domain1Lessons.find((lesson) => !progress.completedLessons.includes(lesson.id));
+  const continueTarget = getRequiredElement('#continue-lesson');
+  continueTarget.innerHTML = nextLesson
+    ? `<div class="lesson-card"><div class="lesson-symbol" aria-hidden="true">◈</div><div class="lesson-copy"><span class="lesson-tag">DOMAIN 1 · GENERAL SECURITY CONCEPTS · OBJECTIVE ${nextLesson.objective}</span><h3>${nextLesson.title}</h3><p>${nextLesson.subtitle}</p><div class="lesson-meta"><span>Recommended next lesson</span><span>${completed} of ${domain1Lessons.length} complete</span></div></div><a class="round-arrow" href="#lesson/${nextLesson.id}" aria-label="Open ${nextLesson.title} lesson" data-go="lesson/${nextLesson.id}">→</a></div>`
+    : `<div class="lesson-card"><div class="lesson-symbol" aria-hidden="true">✓</div><div class="lesson-copy"><span class="lesson-tag">DOMAIN 1 · ALL AVAILABLE LESSONS COMPLETE</span><h3>Review your learning</h3><p>Revisit a lesson or take the Domain 1 assessment.</p><div class="lesson-meta"><span>${completed} of ${domain1Lessons.length} complete</span></div></div><a class="round-arrow" href="#review/1" aria-label="Review Domain 1">→</a></div>`;
   getRequiredElement('#dashboard-plan').innerHTML = domain1Lessons.slice(0, 3).map((lesson, index) => {
     const done = progress.completedLessons.includes(lesson.id);
     return `<a href="#lesson/${lesson.id}" class="plan-item" data-go="lesson/${lesson.id}"><span class="plan-check ${done ? 'done' : index === 0 ? 'current' : ''}">${done ? '✓' : index === 0 ? '▶' : index + 1}</span><span><strong>${lesson.title}</strong><small>Domain 1 · Objective ${lesson.objective}</small></span><span class="plan-status ${done ? 'completed' : 'in-progress'}">${done ? 'DONE' : 'OPEN'}</span></a>`;
   }).join('') + '<a href="#practice" class="plan-item" data-go="practice"><span class="plan-check">?</span><span><strong>Try a knowledge check</strong><small>Domain 1 · choose a level</small></span><span class="plan-chevron">›</span></a>';
+  getRequiredElement('#domain-progress-list').innerHTML = course.domains.map((domain) => {
+    const done = domain.id === '1' ? completed : 0;
+    const total = domain.id === '1' ? domain1Lessons.length : domain.objectives.length;
+    const value = domain.id === '1' ? `${done} of ${total} lessons` : `${total} objectives mapped`;
+    const width = domain.id === '1' ? Math.round((done / total) * 100) : 0;
+    return `<a class="domain-progress-item" href="#domain/${domain.id}" aria-label="Domain ${domain.id}: ${domain.title}, ${value}"><span class="domain-progress-number">${domain.id}</span><span class="domain-progress-copy"><strong>${domain.title}</strong><small>${value}</small></span><span class="mini-track" aria-hidden="true"><span style="width:${width}%"></span></span></a>`;
+  }).join('');
+  const activity = [
+    ...(progress.quizScores || []).map((entry) => ({ date: entry.date, title: `${entry.type === 'assessment' ? 'Domain 1 assessment' : `${entry.level} practice`} · ${entry.score}/${entry.total}`, detail: entry.date ? new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(new Date(entry.date)) : 'Saved quiz result' })),
+    ...(progress.activityDates || []).map((date) => ({ date: `${date}T12:00:00`, title: 'Study activity recorded', detail: new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(new Date(`${date}T12:00:00`)) }))
+  ].filter((item) => item.date).sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 4);
+  getRequiredElement('#recent-activity').innerHTML = activity.length
+    ? activity.map((item) => `<div class="activity-item"><span class="activity-dot" aria-hidden="true"></span><div><strong>${item.title}</strong><small>${item.detail}</small></div></div>`).join('')
+    : '<div class="empty-activity">Your study activity will appear here after you complete a lesson or save a quiz result.</div>';
 }
 
 function showDashboard() {
@@ -129,6 +151,9 @@ function renderKnowledgeCheck(check, index) {
 
 function showLesson(lessonId) {
   const lesson = domain1Lessons.find((item) => item.id === lessonId) || domain1Lessons[0];
+  const lessonIndex = domain1Lessons.findIndex((item) => item.id === lesson.id);
+  const previousLesson = domain1Lessons[lessonIndex - 1];
+  const nextLesson = domain1Lessons[lessonIndex + 1];
   const target = getRequiredElement('#app-view');
   const isDone = progress.completedLessons.includes(lesson.id);
   getRequiredElement('#dashboard-view').hidden = true;
@@ -138,7 +163,7 @@ function showLesson(lessonId) {
     const checkIndex = index < lesson.checks.length ? index : -1;
     return `<section><h2>${section.heading}</h2><p>${section.body}</p><div class="example-box"><strong>Why this matters</strong><p>${section.why}</p><strong>Real-world example</strong><p>${section.example}</p></div>${checkIndex >= 0 ? renderKnowledgeCheck(lesson.checks[checkIndex], checkIndex) : ''}</section>`;
   }).join('');
-  target.innerHTML = `<a class="back-link" href="#domain/1">← Domain 1 lessons</a><div class="page-heading lesson-page-heading"><p class="eyebrow">DOMAIN 1 · OBJECTIVE ${lesson.objective} · BEGINNER → EXAM LEVEL</p><h1>${lesson.title}</h1><p>${lesson.subtitle}</p></div><article class="lesson-content"><div class="lesson-introduction"><strong>Start with an everyday idea</strong><p>${lesson.introduction}</p></div>${sections}<section class="terms-list"><h2>Words to remember</h2><dl>${lesson.terms.map(([term, definition]) => `<dt>${term}</dt><dd>${definition}</dd>`).join('')}</dl></section><div class="takeaway"><strong>Lesson recap</strong><p>${lesson.checks.map((check) => check.level).join(' → ')}: start with the idea, practice using it, then apply it to a scenario.</p></div><div class="lesson-actions"><a class="outline-button" href="#practice">Practice Domain 1 →</a><button class="primary-button" id="complete-lesson" type="button" ${isDone ? 'disabled' : ''}>${isDone ? 'Lesson completed ✓' : 'Mark lesson complete ✓'}</button></div></article>`;
+  target.innerHTML = `<a class="back-link" href="#domain/1">← Domain 1 lessons</a><div class="page-heading lesson-page-heading"><p class="eyebrow">DOMAIN 1 · OBJECTIVE ${lesson.objective} · BEGINNER → EXAM LEVEL</p><h1>${lesson.title}</h1><p>${lesson.subtitle}</p></div><article class="lesson-content"><div class="lesson-introduction"><strong>Start with an everyday idea</strong><p>${lesson.introduction}</p></div>${sections}<section class="terms-list"><h2>Words to remember</h2><dl>${lesson.terms.map(([term, definition]) => `<dt>${term}</dt><dd>${definition}</dd>`).join('')}</dl></section><div class="takeaway"><strong>Lesson recap</strong><p>${lesson.checks.map((check) => check.level).join(' → ')}: start with the idea, practice using it, then apply it to a scenario.</p></div><nav class="lesson-sequence" aria-label="Lesson navigation">${previousLesson ? `<a class="outline-button" href="#lesson/${previousLesson.id}">← ${previousLesson.title}</a>` : '<span></span>'}${nextLesson ? `<a class="outline-button" href="#lesson/${nextLesson.id}">${nextLesson.title} →</a>` : '<a class="outline-button" href="#review/1">Domain 1 review →</a>'}</nav><div class="lesson-actions"><a class="outline-button" href="#practice">Practice Domain 1 →</a><button class="primary-button" id="complete-lesson" type="button" ${isDone ? 'disabled' : ''}>${isDone ? 'Lesson completed ✓' : 'Mark lesson complete ✓'}</button></div></article>`;
   getRequiredElements('.inline-check-button', target).forEach((button) => button.addEventListener('click', () => answerInlineCheck(lesson, Number(button.dataset.inlineCheck), Number(button.dataset.choice))));
   getRequiredElement('#complete-lesson').addEventListener('click', () => {
     if (!progress.completedLessons.includes(lesson.id)) progress.completedLessons.push(lesson.id);

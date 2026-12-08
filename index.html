@@ -41,7 +41,7 @@
 
       <main class="main-content" id="home">
         <header class="topbar">
-          <button class="menu-button" id="menu-button" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+          <button class="menu-button" id="menu-button" type="button" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
           <div class="breadcrumb">Learning space <span>/</span> <strong id="breadcrumb-current">Dashboard</strong></div>
           <div class="topbar-right"><span class="today-label" id="today-label"></span><span class="top-avatar">S</span></div>
         </header>
@@ -74,15 +74,15 @@
 
           <section class="stats-grid" aria-label="Your course progress">
             <article class="stat-card progress-stat">
-              <div class="stat-heading"><span class="stat-icon purple">◷</span><span class="stat-label">DOMAIN 1 PROGRESS</span><span class="info-mark" title="Progress updates as you complete lessons">i</span></div>
+              <div class="stat-heading"><span class="stat-icon purple" aria-hidden="true">◷</span><span class="stat-label">OVERALL COURSE PROGRESS</span><span class="info-mark" title="Progress updates as you complete lessons">i</span></div>
               <div class="progress-line"><strong id="progress-percent">0%</strong><span>complete</span></div>
               <div class="progress-track"><span id="progress-bar"></span></div>
-              <p>Keep going—you’ve got this.</p>
+              <p id="overall-progress-caption">Across all five exam domains</p>
             </article>
             <article class="stat-card">
               <div class="stat-heading"><span class="stat-icon blue">▤</span><span class="stat-label">LESSONS COMPLETED</span></div>
-              <div class="stat-value"><span id="completed-count">0</span> <span>/ 4</span></div>
-              <p>Lessons in your learning path</p>
+              <div class="stat-value"><span id="completed-count">0</span> <span id="lesson-total">/ 4</span></div>
+              <p>Available Domain 1 lessons</p>
             </article>
             <article class="stat-card">
               <div class="stat-heading"><span class="stat-icon amber">⌁</span><span class="stat-label">QUIZ ATTEMPTS</span></div>
@@ -99,11 +99,7 @@
           <section class="lower-grid">
             <article class="panel continue-panel" id="courses">
               <div class="panel-heading"><div><p class="eyebrow">PICK UP WHERE YOU LEFT OFF</p><h2>Continue learning</h2></div><a class="text-link" href="#courses">View course <span aria-hidden="true">→</span></a></div>
-              <div class="lesson-card">
-                <div class="lesson-symbol">⌘</div>
-                <div class="lesson-copy"><span class="lesson-tag">DOMAIN 1 · GENERAL SECURITY CONCEPTS</span><h3>Security controls</h3><p>Learn how security controls help protect people, devices, and information.</p><div class="lesson-meta"><span>◷ &nbsp;Beginner lesson</span><span>▤ &nbsp;Objective 1.1</span></div></div>
-                <a class="round-arrow" href="#lesson/controls" aria-label="Open Security controls lesson" data-go="lesson/controls">→</a>
-              </div>
+              <div id="continue-lesson"></div>
               <div class="module-progress"><span>DOMAIN 1 PROGRESS</span><div class="mini-track"><span id="module-progress-bar"></span></div><strong id="module-progress-count">0 of 4 lessons</strong></div>
             </article>
 
@@ -112,6 +108,10 @@
               <div class="plan-list" id="dashboard-plan"></div>
               <a class="plan-link" href="#courses" data-go="courses">See full study plan <span aria-hidden="true">→</span></a>
             </article>
+          </section>
+          <section class="dashboard-bottom" aria-label="Course overview and recent activity">
+            <article class="panel domain-progress-panel"><div class="panel-heading"><div><p class="eyebrow">SY0-701 EXAM BLUEPRINT</p><h2>Domain progress</h2></div><a class="text-link" href="#courses">Course map →</a></div><div class="domain-progress-list" id="domain-progress-list"></div></article>
+            <article class="panel activity-panel"><div class="panel-heading"><div><p class="eyebrow">YOUR STUDY HISTORY</p><h2>Recent activity</h2></div></div><div id="recent-activity" class="recent-activity"></div></article>
           </section>
           <footer>Built for curious minds. Keep learning, keep securing. <span>Security+ Academy</span></footer>
           </div>

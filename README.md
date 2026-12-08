@@ -4,7 +4,7 @@ Security+ Academy is a beginner-friendly, browser-based study application for th
 
 ## What is included
 
-- A responsive student dashboard that keeps the existing Academy design.
+- A responsive, dark navy dashboard with course-wide and Domain 1 progress, a next lesson recommendation, domain summaries, and saved learning activity.
 - A course map for all five SY0-701 domains and their exam objectives.
 - A fully developed Domain 1 learning path with plain-language explanations, practical examples, key terms, inline knowledge checks, three practice levels, a review, and an assessment.
 - Lesson completion, practice results, and personal notes saved in the browser with `localStorage`.
@@ -18,6 +18,10 @@ Security+ Academy is a beginner-friendly, browser-based study application for th
 - CSS for the responsive layout and visual design.
 - JavaScript for navigation, lessons, quizzes, and progress tracking.
 - Browser `localStorage` for saving progress on the learner’s device.
+
+## Progress calculation
+
+The dashboard course-wide percentage counts completed Domain 1 lessons against the exam objectives mapped across all five domains. Domain 1 has its own lesson completion percentage. Domains 2–5 remain objective maps and are not counted as completed lessons. The activity panel shows saved study dates and quiz results only.
 
 ## Run locally
 
